@@ -140,12 +140,12 @@ let last=null,previewing=false;const day=t=>new Date(t).toLocaleDateString(undef
 function extras(){const mine=stories.filter(s=>s.person===S.person),n=mine.filter(s=>!s.heard).length,t=stories.find(s=>s.id===last),sent=!!(t&&t.heart);
  const here=mine.some(s=>!s.heard&&s.moment===M[S.at][0]),el=mine.find(s=>!s.heard);$('lamp').classList.toggle('new',n>0);$('lamp').classList.toggle('away',n>0&&!here);const lt=!n?'Nothing new':here?`${n} new`:`${n} new. Turn to ${M[mi(el.moment)][3]}`;if($('lampt').textContent!==lt)$('lampt').textContent=lt;
  $('heart').disabled=!t;$('again').hidden=!t||!!playing;$('heart').classList.toggle('sent',sent);$('heart').setAttribute('aria-label',sent?'Heart sent':'Tell them I heard it');
- const h=mine.filter(s=>s.heart).sort((a,b)=>b.heart-a.heart).slice(0,3),html=h.map(s=>`<div><b>Your message was heard</b>“${esc(s.title)}”, ${day(s.heart)}</div>`).join('')||'<p class="soft">No hearts yet.</p>';if($('phone').innerHTML!==html)$('phone').innerHTML=html}
+ const h=mine.filter(s=>s.heart).sort((a,b)=>b.heart-a.heart).slice(0,3),html=h.map(s=>`<div><b>Your message was heard</b>“${esc(s.title)}”, ${day(s.heart)}</div>`).join('')||'<p class="soft">Hearts will show up here.</p>';if($('phone').innerHTML!==html)$('phone').innerHTML=html}
 $('heart').onclick=async()=>{const t=stories.find(s=>s.id===last);if(!t||t.heart)return;t.heart=Date.now();await put(t);if(!playing)status('Heart sent');extras()};
 let settle;
 function tune(y,quick){y=Math.max(0,Math.min(M.length-1,y));if(y===S.at&&!quick)return;S.at=y;silence();last=null;
  if(on){noise(.32);status('Tuning…')}draw();clearTimeout(settle);settle=setTimeout(()=>{save();panels();if(on)listen()},quick?0:260)}
-function listen(){const l=at(S.at).sort((a,b)=>!!a.heard-!!b.heard);if(l.length)return play(l);silence();noise(.32);status('Static. No message here yet');quiet=setTimeout(()=>noise(.04),3500);list()}
+function listen(){const l=at(S.at).sort((a,b)=>!!a.heard-!!b.heard);if(l.length)return play(l);silence();noise(.32);status('Static. This moment is empty');quiet=setTimeout(()=>noise(.04),3500);list()}
 const status=t=>$('say').textContent=t;
 function say2(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 function power(v){on=v;$('radio').classList.toggle('on',on);$('power').textContent=on?'Turn off':'Turn on';if(on){audio();listen()}else{silence();noise(0);status('Switched off');list()}draw()}
@@ -195,7 +195,7 @@ $('file').onchange=async e=>{say2('');audio();const y=S.at,who=S.person,bad=[],f
 let mr=null,tick,busy=false;
 addEventListener('beforeunload',e=>{if(mr)e.preventDefault()});
 $('rec').onclick=async()=>{if(mr){mr.stop();return}if(busy)return;busy=true;say2('');const y=S.at,who=S.person;let st;
- try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){busy=false;say2(e.name==='NotFoundError'?'No microphone was found. You can add a voice file instead.':'Recording isn’t available right now. If you just allowed the microphone, try once more. Otherwise, add a voice file.');return}
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){busy=false;say2(e.name==='NotFoundError'?'We couldn’t find a microphone. You can add a voice file instead.':'Recording isn’t available right now. If you just allowed the microphone, try once more. Otherwise, add a voice file.');return}
  if(on)power(false);else silence();const parts=[],r=mr=new MediaRecorder(st),t0=Date.now();busy=false;r.ondataavailable=e=>parts.push(e.data);
  const show=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent=`Stop recording ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};show();tick=setInterval(show,500);$('rec').classList.add('stop');
  r.onstop=async()=>{clearInterval(tick);st.getTracks().forEach(t=>t.stop());mr=null;const told=S.later.find(x=>x.id===telling);telling=null;$('rec').classList.remove('stop');$('rec').textContent='Record a message';try{await addStory(await new Blob(parts).arrayBuffer(),told?told.text:M[y][1],M[y][0],who,true);if(told){S.later=S.later.filter(x=>x!==told);save()}toast('Saved to “'+M[y][1]+'” in this browser only. Your child can’t hear it yet. '+(canSave?'Save the WAV, then copy it to the radio’s card.':'The real radio reads messages from its card.'))}catch{say2('That recording came out empty. Please try again.')}laterList()};r.start()};
