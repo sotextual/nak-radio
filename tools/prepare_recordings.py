@@ -21,7 +21,7 @@ def main():
         sys.exit(__doc__)
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
     if not source.is_dir():
-        sys.exit(f"No such folder: {source}")
+        sys.exit(f"Folder not found: {source}")
     if source.resolve() == target.resolve():
         sys.exit("Use a different output folder, so your originals stay untouched.")
     target.mkdir(parents=True, exist_ok=True)

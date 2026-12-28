@@ -11,7 +11,7 @@ Two circles in a rounded box also recall a cassette. Before mobile phones, Filip
 ## Five principles
 
 1. **One move, one meaning.** The dial chooses. The heart answers. The light says a voice is waiting. Nothing has a second job.
-2. **Calm by default.** No alerts, streaks, counts or countdowns. A message can wait, and so can the parent. There's no deadline.
+2. **Calm by default.** The radio has no alerts, streaks, counts or countdowns. A message can wait, and so can the parent. There's no deadline.
 3. **Empty is honest.** A moment with no message plays soft static. It keeps its place on the dial and is never hidden or filled with something else.
 4. **Say where the voice is.** Always tell the parent whether the child can hear the message yet.
 5. **Show how it's made.** Screws are visible, layers are real, and letters are cut through and not printed on.
@@ -84,4 +84,4 @@ The case is meant to stay the same, so the new face should fit the same four scr
 
 ## Not proven yet
 
-This system has been tested on screen and in simulation. No case has been printed, and no child has used it. Someone qualified should check the case before a child uses it.
+This system has been tested on screen and in simulation. The case hasn't been printed, and no child has used the radio. Someone qualified should check the case before a child uses it.

@@ -188,7 +188,7 @@ void setup() {
 
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
   while (!SD.begin(PIN_SD_CS, SPI)) {
-    Serial.println("No microSD card found. Check the wiring and the card.");
+    Serial.println("Can't find a microSD card. Check the wiring and the card.");
     delay(2000);
   }
 
