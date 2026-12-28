@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nak radio</title>
+<meta name="description" content="A working on-screen version of the Nak radio, which lets a child hear a parent who works far away. Turn the white dial until a word such as Story or Bedtime meets the light, and hear the parent's voice messages, or static when there is none yet. Three views, Listen, Add messages and For the parent, split the jobs. People record or add audio, save the start of a story to record later, ask for a message, press the heart, and save WAV files. A blue pill-shaped radio with two equal circles joined by a line.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap">
+<style>
+/* Nak design system: blue stays still, white moves, amber speaks. Sizes come from one circle and one gap. */
+:root{color-scheme:light dark;--body:#27508f;--face:#a9cbea;--move:#fbfcfd;--light:#ffb02e;
+--bg:light-dark(#ffffff,#0f1a31);--ink:light-dark(#14264a,#edf4fc);--panel:light-dark(#e9f2fb,#1b2b4e);--field:light-dark(#ffffff,#0f1a31);--line:light-dark(#7d9cc4,#6f8dba);--go:light-dark(#27508f,#a9cbea);--goink:light-dark(#ffffff,#10203f);--soft:light-dark(#4a5f86,#b3c6e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:24px max(16px,4vw) 72px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1,h2{font-weight:600;line-height:1.15;margin:0;text-wrap:balance}h1{line-height:0}h2{font-size:26px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;min-height:48px}
+input,select,textarea{background:var(--field);border:1.5px solid var(--line);border-radius:24px;padding:8px 18px;width:100%}
+button{border:1.5px solid var(--go);border-radius:24px;background:none;color:var(--go);padding:8px 22px;font-weight:600;cursor:pointer}
+button.main{background:var(--go);color:var(--goink)}button.stop{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.who{flex:0 1 320px;flex-wrap:nowrap}.who button{flex:none}
+.soft{color:var(--soft)}
+/* the radio, drawn in millimetres */
+.stage{position:relative;margin-top:28px;padding-top:64px}
+.radio{position:relative;width:min(100%,820px);margin:auto;aspect-ratio:176/94}
+.radio::before{content:"";position:absolute;z-index:-1;top:50%;left:50%;width:100vw;height:calc(100%*2.6/94);transform:translate(-50%,-50%);background:var(--face)}
+.radio>svg{display:block;width:100%;height:100%;overflow:visible}
+.lines path{stroke:var(--body);stroke-width:2.6;stroke-linecap:round}
+.mark{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#lamp circle{fill:#5b6f92}#lamp.new circle{fill:var(--light)}#lamp .glow{opacity:0}#lamp.new .glow{opacity:.35}#lamp.away{animation:away 3s ease-in-out infinite}@keyframes away{50%{opacity:.25}}
+.knob{position:absolute;left:calc(100%*94/176);top:calc(100%*12/94);width:calc(100%*70/176);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab}
+.knob:active{cursor:grabbing}.knob:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.knob svg{display:block;width:100%;height:100%;overflow:visible}
+#mark{transition:transform .22s cubic-bezier(.3,.9,.4,1)}#mark text{font-size:5.4px;font-weight:600;fill:var(--body)}#mark .dot{display:none}
+.heart{position:absolute;left:50%;bottom:calc(100% - 7px);width:68px;height:60px;margin-left:-34px;padding:0;border:0;border-radius:16px;display:grid;place-items:end center}
+.heart svg{width:52px;fill:var(--move);stroke:var(--body);stroke-width:1.6}.heart:disabled svg{stroke:var(--line)}.heart.sent svg{fill:var(--body);stroke:light-dark(var(--body),var(--face))}.heart:active:not(:disabled) svg{transform:translateY(5px)}
+.now{display:grid;justify-items:center;text-align:center;gap:6px;margin-top:32px}
+#h1y{font-size:clamp(34px,6vw,48px)}
+.now .row{justify-content:center;margin-top:14px;gap:14px 28px}
+.vol{display:flex;align-items:center;gap:12px;font-weight:600}.vol input{width:150px;padding:0;accent-color:var(--go);border:0;background:none}
+/* below */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:56px}
+.panel{background:var(--panel);border-radius:35px;padding:28px;display:grid;gap:16px;align-content:start}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+li{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) 160px;border-bottom:1.5px solid var(--line);padding-bottom:16px}li .row{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-weight:600;font-size:14px}label.f>*{font-size:16px;font-weight:400}
+textarea{resize:vertical;padding:14px 18px}
+.years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.years button{padding:0 10px;border-color:var(--line);color:var(--ink);font-weight:400}
+.years .has{background:var(--body);border-color:var(--body);color:#fff;font-weight:600}.years .asked{border:2px dashed var(--go)}
+.years .new::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--light);margin-left:9px}
+.years [aria-current]{outline:3px solid var(--go);outline-offset:3px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:620px;margin:56px auto 0;background:var(--panel);border-radius:35px;padding:6px}.views button{border-color:transparent;padding:8px 6px;color:var(--ink)}.views [aria-pressed=true]{background:var(--go);color:var(--goink)}
+[data-view]>:first-child{margin-top:32px}
+section{margin-top:56px}.panel+section.panel,.cols+section{margin-top:24px}
+.phone{border:6px solid var(--ink);border-radius:35px;max-width:400px;padding:22px;margin-top:20px;display:grid;gap:12px;align-content:start;min-height:140px}
+.phone div{background:var(--panel);border-radius:24px;padding:14px 18px}.phone b{display:block;font-weight:600}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:35px;padding:12px 14px 12px 24px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}#toast button{color:inherit;border-color:currentColor}
+dialog{border:0;border-radius:35px;background:var(--bg);color:var(--ink);padding:28px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0b1428b3}dialog form{display:grid;gap:16px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.panel{padding:22px}.years{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:23px}
+#mark text{display:none;font-size:7.8px}#mark .cur text{display:block}#mark .dot{display:block;fill:var(--body)}#mark .cur .dot{display:none}.heart svg{width:44px}li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#mark{transition:none}#lamp.away{animation:none}#lamp.away .glow{opacity:0}}
+</style></head><body><main>
+<header><h1 aria-label="Nak radio"><svg width="112" height="48" viewBox="-11 -9.8 24 11" aria-hidden="true"><g class="mark"><path d="M-9.5 -5.4V0M-9.5 -3a2.4 2.4 0 0 1 4.8 0V0"/><path d="M4 -2.7A2.4 2.4 0 1 0 1.18 -.34M4 -5.400V0"/><path d="M7.4 -8.600V0M7.4 -2.400L11.2 -5.600M8.800 -3.400L11.600 0"/></g></svg></h1><div class="row who"><select id="person" aria-label="Whose messages"></select><button id="edit">Edit</button></div></header>
+<div class="stage"><div class="radio" id="radio">
+ <button class="heart" id="heart" aria-label="Tell them I heard it" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.4 2.5 12 2.5 8.3 2.5 5.400 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.900 4.700 4.800 0 3.700-2.500 7.100-9.500 12.200z"/></svg></button>
+ <svg viewBox="0 0 176 94" aria-hidden="true"><rect x="47" y="94" width="82" height="2" fill="#202a3c"/><rect width="176" height="94" rx="47" fill="#27508f"/><rect x="1.2" y="1.2" width="173.600" height="91.600" rx="45.800" fill="none" stroke="#4672b5" stroke-width="1"/><rect x="3.4" y="3.4" width="169.200" height="87.200" rx="43.600" fill="#a9cbea"/>
+ <g class="lines"><path d="M30.3 17H63.7"/><path d="M23.8 22H70.2"/><path d="M19.6 27H74.4"/><path d="M16.7 32H77.3"/><path d="M14.8 37H79.2"/><path d="M13.7 42H80.3"/><path d="M13.7 52H80.3"/><path d="M14.8 57H79.2"/><path d="M16.7 62H77.3"/><path d="M19.6 67H74.4"/><path d="M23.8 72H70.2"/><path d="M30.3 77H63.7"/><path d="M8 47H81M166 47h2"/></g><g style="color:#27508f" transform="translate(88 85)"><g class="mark"><path d="M-9.5 -5.4V0M-9.5 -3a2.4 2.4 0 0 1 4.8 0V0"/><path d="M4 -2.7A2.4 2.4 0 1 0 1.18 -.34M4 -5.400V0"/><path d="M7.4 -8.600V0M7.4 -2.400L11.2 -5.600M8.800 -3.400L11.600 0"/></g></g><circle cx="19.2" cy="19.2" r="2.75" fill="#c3cad4"/><path d="M17.8 19.2h2.8M19.2 17.8v2.8" stroke="#6f7c90" stroke-width=".7"/><circle cx="19.2" cy="74.8" r="2.75" fill="#c3cad4"/><path d="M17.8 74.8h2.8M19.2 73.39999999999999v2.8" stroke="#6f7c90" stroke-width=".7"/><circle cx="156.8" cy="19.2" r="2.75" fill="#c3cad4"/><path d="M155.4 19.2h2.8M156.8 17.8v2.8" stroke="#6f7c90" stroke-width=".7"/><circle cx="156.8" cy="74.8" r="2.75" fill="#c3cad4"/><path d="M155.4 74.8h2.8M156.8 73.39999999999999v2.8" stroke="#6f7c90" stroke-width=".7"/><circle cx="129" cy="49.500" r="35.300" fill="#7fa6cd"/>
+ <g id="lamp"><circle class="glow" cx="88" cy="47" r="4.600"/><circle cx="88" cy="47" r="2.700"/></g></svg>
+ <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Moment"><svg viewBox="-35 -35 70 70" aria-hidden="true"><g id="mark"><circle r="35" fill="#fbfcfd"/><circle r="34.5" fill="none" stroke="#a9cbea" stroke-width="1" stroke-dasharray="1.2 3.316"/><circle cx="25" r="8" fill="#27508f"/><path d="M18.500 -4a8 8 0 0 1 13 0a10 10 0 0 0 -13 0" fill="#183a6e"/><g id="words"></g></g></svg></div>
+</div></div>
+<div class="now"><h2 id="h1y"></h2><p id="say" role="status">Switched off</p><p class="soft" id="lampt" role="status"></p>
+ <div class="row"><button class="main" id="power">Turn on</button><button id="again" hidden>Play again</button><label class="vol">Volume<input type="range" id="vol" min="0" max="100" value="60"></label></div></div>
+<div class="views" id="views" role="group" aria-label="Choose a view"><button data-v="listen" aria-pressed="true">Listen</button><button data-v="add">Add messages</button><button data-v="parent">For the parent</button></div>
+<div data-view="listen"><section><h2 id="gap"></h2><p style="margin-top:6px">Blue moments have a message, and an amber dot marks one that hasn’t been played. Dashed moments are waiting for a reply. Tap a moment to turn the dial to it.</p><div class="years" id="years"></div></section>
+</div>
+<div data-view="add" hidden><div class="cols">
+ <div class="panel"><h2>Messages here</h2><p class="soft" id="none"></p><ul id="list"></ul>
+  <div class="row"><button class="main" id="rec">Record a message</button><button id="add">Add a voice file</button><input type="file" id="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac" multiple hidden></div><p id="msg" role="status" hidden></p></div>
+ <div class="panel"><h2 id="h2y"></h2><p>Send this to the parent who’s away. When their voice message comes back, add it here and it goes on the dial.</p>
+  <textarea id="q" rows="3" aria-label="Your request"></textarea>
+  <div class="row"><button class="main" id="copy">Copy and mark as asked</button><button id="next">Another idea</button><button id="unask" hidden>Not asked yet</button></div><p class="soft" id="asked" hidden></p></div>
+</div>
+</div>
+<div data-view="parent" hidden><section class="panel" id="later"><h2>Stories you didn’t get to</h2><p>Some calls end before the story does. Write down how it starts, and tell it when you have the energy. There’s no deadline.</p>
+ <form id="lf" class="row"><input id="li" maxlength="60" aria-label="How the story starts" placeholder="The day the roof leaked" style="flex:1 1 240px;width:auto" required><button class="main">Save for later</button></form><ul id="ll"></ul></section>
+<section><h2>On the parent’s phone</h2><p style="margin-top:6px">After a message plays, press the heart on the radio. This is what the parent would see. Nothing is sent from this page.</p><div class="phone" id="phone" role="status"></div></section>
+</div>
+<section class="soft"><p id="store">Recordings stay in this browser on this device, and clearing its data deletes them. <span id="wavnote" hidden>Save a copy of anything you want to keep. The WAV files are in the format the real radio’s code reads.</span></p><p style="margin-top:8px">Turn on, Play again, Volume and the slow pulse of the light are only on this page. The first real radio plays as soon as it has power, and its light stays steady.</p><p id="sampnote" style="margin-top:8px">The two sample tunes are only there to try the dial. <button id="rmsamp" style="margin-left:6px">Remove samples</button></p></section>
+</main>
+<dialog id="dlg"><form id="form"><h2 id="dt">Edit</h2><label class="f">Name<input id="pn" maxlength="40" required></label><p id="perr" role="alert" hidden></p><div class="row"><button class="main">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="rmp">Delete person</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* File names start with the third value, the same names the ESP32 code reads. */
+const M=[
+['morning','Good morning','morning','Morning',['Can you record a good morning message? Say one thing you hope happens today.','What do you see out of your window in the morning? Tell me in a voice message.']],
+['homework','Homework','homework','Homework',['Can you record something to play when homework gets hard?','What was your hardest subject, and how did you get through it?']],
+['missyou','I miss you','miss you','Miss you',['Can you record a message for when I miss you?','What do you do when you miss us? Tell me in a voice message.']],
+['proud','I’m proud of you','proud','Proud',['Can you record something you’re proud of me for?','When did you last tell someone about me? What did you say?']],
+['story','A story','story','Story',['What didn’t we get to talk about on our last call?','Can you record a story from when you were my age?','What is the most trouble you got into as a kid?']],
+['song','A song','song','Song',['Can you sing me the song you used to sing at home?','Can you hum the song that reminds you of us?']],
+['bedtime','Bedtime','bedtime','Bedtime',['Can you record a goodnight message, as if you were in the room?','What would you say to me right before I fall asleep?']],
+['surprise','Surprise','surprise','Surprise',['Can you record a surprise? A joke, a secret or a silly sound.','What made you laugh this week?']]];
+const mi=id=>M.findIndex(m=>m[0]===id),ask=()=>{const q=M[S.at][4];return q[qi%q.length]};
+let S={people:[{id:'p1',name:'My family'}],person:'p1',at:4,vol:60,asked:{},draft:{},later:[]},stories=[],db=null,on=false,qi=0;
+
+/* storage: IndexedDB for sound, in this browser only */
+const open=()=>new Promise(r=>{try{const q=indexedDB.open('story-radio',1);q.onupgradeneeded=()=>{q.result.createObjectStore('stories',{keyPath:'id'});q.result.createObjectStore('kv')};q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch{r(null)}});
+const tx=(s,f)=>new Promise((r,j)=>{if(!db)return r();const t=db.transaction(s,'readwrite'),q=f(t.objectStore(s));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>j(t.error)});
+const save=()=>tx('kv',o=>o.put(JSON.parse(JSON.stringify(S)),'state')).catch(()=>{});
+const put=async s=>{try{await tx('stories',o=>o.put(s))}catch{say2('This browser is out of space, so that message is only kept until you close the page.')}};
+const STORY=M.findIndex(m=>m[0]==='story');
+const person=()=>S.people.find(p=>p.id===S.person)||S.people[0],at=y=>stories.filter(s=>s.person===S.person&&s.moment===M[y][0]).sort((a,b)=>a.added-b.added),key=y=>S.person+':'+M[y][0];
+
+/* sound */
+let ctx,out,hiss,hissGain,src,run=0,playing=null,quiet;
+function audio(){
+ if(!ctx){ctx=new(window.AudioContext||webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);out.gain.value=S.vol/100;
+  const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  hiss=ctx.createBufferSource();hiss.buffer=b;hiss.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.5;hissGain=ctx.createGain();hissGain.gain.value=0;hiss.connect(f).connect(hissGain).connect(out);hiss.start()}
+ if(ctx.state!=='running')ctx.resume().catch(()=>{})}
+const noise=v=>{if(ctx){hissGain.gain.cancelScheduledValues(0);hissGain.gain.setTargetAtTime(v,ctx.currentTime,.05)}};
+function silence(){run++;clearTimeout(quiet);if(src){src.onended=null;try{src.stop()}catch{}src=null}playing=null}
+const decode=s=>{audio();return ctx.decodeAudioData(s.data.slice(0))};
+async function play(queue,check){silence();const me=run;audio();previewing=!!check;
+ for(const s of queue){playing=s.id;noise(0);if(!check)last=s.id;status('Playing “'+s.title+'”'+(when(s)?'. '+when(s):''));list();
+  try{const b=await decode(s);if(me!==run)return;await new Promise(r=>{src=ctx.createBufferSource();src.buffer=b;src.connect(out);src.onended=r;src.start()});if(me===run&&!check&&!s.heard){s.heard=Date.now();await put(s);if(me!==run)return;panels()}}
+  catch{if(me===run)say2('“'+s.title+'” could not be played in this browser.')}
+  if(me!==run)return;
+  /* a pause, so a press on the heart still belongs to the message that just ended */
+  if(s!==queue[queue.length-1]){playing=null;list();status('Next message in a moment');await new Promise(r=>quiet=setTimeout(r,3000));if(me!==run)return}}
+ src=playing=null;list();status(on?M[S.at][1]+' has finished':'Switched off')}
+const STEP=37.5;/* the heart, the light and the dates */
+let last=null,previewing=false;const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),when=s=>s.sample?'':(s.rec?'Recorded ':'Added ')+day(s.added);
+function extras(){const mine=stories.filter(s=>s.person===S.person),n=mine.filter(s=>!s.heard).length,t=stories.find(s=>s.id===last),sent=!!(t&&t.heart);
+ const here=mine.some(s=>!s.heard&&s.moment===M[S.at][0]),el=mine.find(s=>!s.heard);$('lamp').classList.toggle('new',n>0);$('lamp').classList.toggle('away',n>0&&!here);const lt=!n?'Nothing new':here?`${n} new`:`${n} new. Turn to ${M[mi(el.moment)][3]}`;if($('lampt').textContent!==lt)$('lampt').textContent=lt;
+ $('heart').disabled=!t;$('again').hidden=!t||!!playing;$('heart').classList.toggle('sent',sent);$('heart').setAttribute('aria-label',sent?'Heart sent':'Tell them I heard it');
+ const h=mine.filter(s=>s.heart).sort((a,b)=>b.heart-a.heart).slice(0,3),html=h.map(s=>`<div><b>Your message was heard</b>“${esc(s.title)}”, ${day(s.heart)}</div>`).join('')||'<p class="soft">No hearts yet.</p>';if($('phone').innerHTML!==html)$('phone').innerHTML=html}
+$('heart').onclick=async()=>{const t=stories.find(s=>s.id===last);if(!t||t.heart)return;t.heart=Date.now();await put(t);if(!playing)status('Heart sent');extras()};
+let settle;
+function tune(y,quick){y=Math.max(0,Math.min(M.length-1,y));if(y===S.at&&!quick)return;S.at=y;silence();last=null;
+ if(on){noise(.32);status('Tuning…')}draw();clearTimeout(settle);settle=setTimeout(()=>{save();panels();if(on)listen()},quick?0:260)}
+function listen(){const l=at(S.at).sort((a,b)=>!!a.heard-!!b.heard);if(l.length)return play(l);silence();noise(.32);status('Static. No message here yet');quiet=setTimeout(()=>noise(.04),3500);list()}
+const status=t=>$('say').textContent=t;
+function say2(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+function power(v){on=v;$('radio').classList.toggle('on',on);$('power').textContent=on?'Turn off':'Turn on';if(on){audio();listen()}else{silence();noise(0);status('Switched off');list()}draw()}
+
+/* drawing */
+/* Each word is turned back by its own angle, so it reads level when it reaches the light. */
+$('words').innerHTML=M.map((o,i)=>`<g transform="rotate(${131.25-STEP*i})"><text x="-31.5" y="1.900">${o[3]}</text><circle class="dot" cx="-28" r="1.800"/></g>`).join('');
+function draw(){extras();$('h1y').textContent=M[S.at][1];
+ document.querySelectorAll('#words g').forEach((g,i)=>g.classList.toggle('cur',i===S.at));
+ $('mark').style.transform=`rotate(${S.at*STEP-STEP*(M.length-1)/2}deg)`;const k=$('knob');k.setAttribute('aria-valuemin',0);k.setAttribute('aria-valuemax',M.length-1);k.setAttribute('aria-valuenow',S.at);k.setAttribute('aria-valuetext',M[S.at][1]);
+ document.querySelectorAll('.years button').forEach(b=>+b.dataset.at===S.at?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+let canSave=null;
+function list(){extras();const l=at(S.at);$('none').hidden=!!l.length;$('none').textContent='Nothing here yet, so the radio plays static.';
+ if($('list').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){$('list').querySelectorAll('[data-play]').forEach(b=>b.textContent=playing===b.dataset.play?'Stop':'Play');return}
+ $('list').innerHTML=l.map(s=>`<li><label class="f">${s.sample?'Sample tune':'Title'}<input id="t-${s.id}" data-title="${s.id}" maxlength="60" value="${esc(s.title)}"></label><label class="f">Moment<select id="y-${s.id}" data-move="${s.id}">${M.map(o=>`<option value="${o[0]}"${o[0]===s.moment?' selected':''}>${o[1]}</option>`).join('')}</select></label>${when(s)?`<p class="soft" style="grid-column:1/-1">${when(s)}</p>`:''}<div class="row"><button data-play="${s.id}">${playing===s.id?'Stop':'Play'}</button>${canSave?`<button data-wav="${s.id}">Save WAV</button>`:''}<button data-del="${s.id}">Delete</button></div></li>`).join('')}
+const question=()=>S.draft[key(S.at)]??S.asked[key(S.at)]??ask();
+function panels(){list();laterList();const a=S.asked[key(S.at)];$('h2y').textContent='Ask for a message';$('q').value=question();$('unask').hidden=$('asked').hidden=!a;$('asked').textContent=a?(at(S.at).length?'Asked and answered.':'Asked. Waiting for the reply.'):'';
+ const has=new Set(stories.filter(s=>s.person===S.person).map(s=>s.moment)),n=M.length,c=has.size,fresh=new Set(stories.filter(s=>s.person===S.person&&!s.heard).map(s=>s.moment));
+ $('gap').textContent=c===n?'Every moment has a message':`${n-c} of ${n} moments are still silent`;
+ $('years').innerHTML=M.map((o,i)=>`<button data-at="${i}" class="${has.has(o[0])?'has':S.asked[key(i)]?'asked':''}${fresh.has(o[0])?' new':''}" aria-label="${o[1]}${has.has(o[0])?(fresh.has(o[0])?', has a new message':', has a message'):S.asked[key(i)]?', waiting for a message':', silent'}">${o[1]}</button>`).join('');
+ $('person').innerHTML=S.people.map(q=>`<option value="${esc(q.id)}">${esc(q.name)}</option>`).join('')+'<option value="+">Add a person…</option>';$('person').value=S.person;$('sampnote').hidden=!stories.some(s=>s.sample);draw()}
+
+/* controls */
+const view=v=>{document.querySelectorAll('[data-view]').forEach(d=>d.hidden=d.dataset.view!==v);document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+$('views').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+$('power').onclick=()=>power(!on);
+$('again').onclick=()=>{const t=stories.find(s=>s.id===last);if(t)play([t])};
+$('vol').oninput=e=>{S.vol=+e.target.value;if(out)out.gain.value=S.vol/100;save()};
+const k=$('knob');let ang=null,acc=0,wheel=0;const angle=e=>{const r=k.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+k.onpointerdown=e=>{k.setPointerCapture(e.pointerId);ang=angle(e);acc=0};
+k.onpointermove=e=>{if(ang===null)return;const a=angle(e);let d=a-ang;if(d>180)d-=360;if(d<-180)d+=360;ang=a;acc+=d;const s=Math.trunc(acc/STEP);if(s){acc-=s*STEP;tune(S.at+s)}};
+k.onpointerup=k.onpointercancel=()=>ang=null;
+k.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()-wheel>120){wheel=Date.now();tune(S.at+Math.sign(e.deltaY))}},{passive:false});
+k.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d)tune(S.at+d);else if(e.key==='Home')tune(0);else if(e.key==='End')tune(M.length-1);else return;e.preventDefault()};
+$('years').onclick=e=>{if(e.target.tagName==='BUTTON'){tune(+e.target.dataset.at);$('radio').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('q').oninput=e=>{S.draft[key(S.at)]=e.target.value;save()};
+$('next').onclick=()=>{qi++;$('q').value=S.draft[key(S.at)]=ask();save()};
+$('copy').onclick=async()=>{const t=$('q').value.trim();if(!t)return;let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false;$('q').select()}S.asked[key(S.at)]=t;delete S.draft[key(S.at)];save();panels();toast(ok?'Copied. Paste it into a message.':'Marked as asked. Select the text to copy it.')};
+$('unask').onclick=()=>{S.draft[key(S.at)]=$('q').value;delete S.asked[key(S.at)];save();panels()};
+
+/* adding stories */
+async function addStory(data,title,moment,who,rec){audio();await ctx.decodeAudioData(data.slice(0));const s={id:uid(),person:who,moment,title:title.slice(0,60)||'Untitled',data,added:Date.now(),rec:!!rec};stories.push(s);await put(s);panels()}
+$('add').onclick=()=>$('file').click();
+$('file').onchange=async e=>{say2('');audio();const y=S.at,who=S.person,bad=[],files=[...e.target.files];e.target.value='';let n=0;
+ for(const f of files){try{const hit=M.findIndex(o=>new RegExp('^'+o[2]+'(?![a-z])','i').test(f.name)),fy=hit<0?y:hit;await addStory(await f.arrayBuffer(),f.name.slice(hit<0?0:M[hit][2].length).replace(/\.[^.]+$/,'').replace(/^[ _-]+/,'')||M[fy][1],M[fy][0],who);n++;if(files.length===1&&fy!==y)tune(fy)}catch{bad.push(f.name)}}
+ if(bad.length)say2('This browser could not read: '+bad.join(', ')+'. Try an MP3, M4A or WAV file.');if(n){toast(n===1?'Message added to the dial.':n+' messages added to the dial.');if(on)tune(S.at,true)}};
+let mr=null,tick,busy=false;
+addEventListener('beforeunload',e=>{if(mr)e.preventDefault()});
+$('rec').onclick=async()=>{if(mr){mr.stop();return}if(busy)return;busy=true;say2('');const y=S.at,who=S.person;let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){busy=false;say2(e.name==='NotFoundError'?'No microphone was found. You can add a voice file instead.':'Recording isn’t available right now. If you just allowed the microphone, try once more. Otherwise, add a voice file.');return}
+ if(on)power(false);else silence();const parts=[],r=mr=new MediaRecorder(st),t0=Date.now();busy=false;r.ondataavailable=e=>parts.push(e.data);
+ const show=()=>{const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent=`Stop recording ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};show();tick=setInterval(show,500);$('rec').classList.add('stop');
+ r.onstop=async()=>{clearInterval(tick);st.getTracks().forEach(t=>t.stop());mr=null;const told=S.later.find(x=>x.id===telling);telling=null;$('rec').classList.remove('stop');$('rec').textContent='Record a message';try{await addStory(await new Blob(parts).arrayBuffer(),told?told.text:M[y][1],M[y][0],who,true);if(told){S.later=S.later.filter(x=>x!==told);save()}toast('Saved to “'+M[y][1]+'” in this browser only. Your child can’t hear it yet. '+(canSave?'Save the WAV, then copy it to the radio’s card.':'The real radio reads messages from its card.'))}catch{say2('That recording came out empty. Please try again.')}laterList()};r.start()};
+
+/* story list */
+$('list').onclick=async e=>{const b=e.target,d=b.dataset,s=stories.find(q=>q.id===(d.play||d.del||d.wav));if(!s)return;
+ if(d.play){if(playing===s.id){silence();list();status(on?M[S.at][1]:'Switched off')}else play([s],true)}
+ if(d.del){if(playing===s.id)silence();stories=stories.filter(q=>q!==s);await tx('stories',o=>o.delete(s.id)).catch(()=>{});panels();toast('Deleted “'+s.title+'”.',async()=>{stories.push(s);await put(s);panels()})}
+ if(d.wav){b.disabled=true;try{const w=await wav(s);await canSave.save({filename:`${M[mi(s.moment)][2]} ${s.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'message'}.wav`,data:new Blob([w],{type:'audio/wav'})})}catch{say2('The file was not saved.')}b.disabled=false}};
+$('list').onchange=async e=>{const d=e.target.dataset,s=stories.find(q=>q.id===(d.title||d.move));if(!s)return;
+ if(d.title){s.title=e.target.value.trim()||'Untitled';await put(s)}
+ else{s.moment=e.target.value;await put(s);e.target.blur();panels();toast('Moved to “'+M[mi(s.moment)][1]+'”.')}};
+/* 44.1 kHz mono 16-bit, the format the ESP32 code plays */
+async function wav(s){const b=await decode(s),o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*44100)),44100),q=o.createBufferSource();q.buffer=b;q.connect(o.destination);q.start();return pcm((await o.startRendering()).getChannelData(0),44100)}
+function pcm(d,rate){const v=new DataView(new ArrayBuffer(44+d.length*2)),t=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');v.setUint32(4,36+d.length*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return v.buffer}
+function tune8(notes){const r=16000,L=.34,d=new Float32Array(Math.ceil(r*(notes.length*L+.6)));notes.forEach((n,i)=>{const f=220*2**(n/12);for(let j=0;j<r*.9;j++){const a=Math.floor(i*L*r)+j;if(a<d.length)d[a]+=.28*Math.exp(-j/r*5)*(Math.sin(2*Math.PI*f*j/r)+.35*Math.sin(4*Math.PI*f*j/r))}});return pcm(d,r)}
+
+/* stories saved for later */
+let telling=null;
+function laterList(){const l=S.later.filter(x=>x.person===S.person);$('ll').hidden=!l.length;$('ll').innerHTML=l.map(x=>`<li style="grid-template-columns:minmax(0,1fr)"><b>${esc(x.text)}</b><div class="row"><button data-tell="${x.id}">${telling===x.id&&mr?'Stop and keep it':'Tell it now'}</button><button data-drop="${x.id}">Delete</button></div></li>`).join('')}
+$('lf').onsubmit=e=>{e.preventDefault();const t=$('li').value.trim();if(!t)return;S.later.push({id:uid(),person:S.person,text:t});$('li').value='';save();laterList()};
+$('ll').onclick=async e=>{const d=e.target.dataset;
+ if(d.tell){if(mr){if(telling===d.tell)$('rec').click();return}
+  if(S.at!==STORY)tune(STORY,true);await new Promise(r=>setTimeout(r,30));telling=d.tell;await $('rec').onclick();if(!mr)telling=null;laterList();document.querySelector(`[data-tell="${d.tell}"]`)?.focus()}
+ if(d.drop){if(mr&&telling===d.drop)return;const i=S.later.findIndex(x=>x.id===d.drop),x=S.later[i];S.later.splice(i,1);save();laterList();toast('Deleted “'+x.text+'”.',()=>{S.later.push(x);save();laterList()})}};
+
+/* people */
+let editing=null;
+function dialog(p){editing=p;$('dt').textContent=p?'Edit '+p.name:'Add a person';$('pn').value=p?p.name:'';$('rmp').hidden=!p||S.people.length<2;$('perr').hidden=true;$('dlg').showModal()}
+$('edit').onclick=()=>dialog(person());$('cancel').onclick=()=>$('dlg').close();
+$('person').onchange=e=>{const v=e.target.value;if(v==='+'){e.target.value=S.person;return dialog(null)}S.person=v;tune(S.at,true)};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('pn').value.trim(),err=x=>{$('perr').textContent=x;$('perr').hidden=false};if(!n)return err('Enter a name.');
+if(editing)editing.name=n;else{const p={id:uid(),name:n};S.people.push(p);S.person=p.id}
+ $('dlg').close();tune(S.at,true)};
+$('rmp').onclick=async()=>{const p=editing,mine=stories.filter(s=>s.person===p.id),later=S.later.filter(x=>x.person===p.id);S.later=S.later.filter(x=>x.person!==p.id);S.people=S.people.filter(q=>q!==p);stories=stories.filter(s=>s.person!==p.id);S.person=S.people[0].id;$('dlg').close();for(const s of mine)await tx('stories',o=>o.delete(s.id)).catch(()=>{});tune(S.at,true);toast(`Deleted ${p.name} and ${mine.length} ${mine.length===1?'message':'messages'}.`,async()=>{S.people.push(p);S.person=p.id;S.later.push(...later);for(const s of mine){stories.push(s);await put(s)}tune(S.at,true)})};
+$('rmsamp').onclick=async()=>{const x=stories.filter(s=>s.sample);stories=stories.filter(s=>!s.sample);for(const s of x)await tx('stories',o=>o.delete(s.id)).catch(()=>{});tune(S.at,true)};
+let tm;function toast(t,undo){clearTimeout(tm);$('tt').textContent=t;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,undo?9000:4000)}
+
+(async()=>{panels();
+ db=await open();let old=null;
+ if(db)try{old=await tx('kv',o=>o.get('state'));if(old){S={...S,...old};stories=await tx('stories',o=>o.getAll())||[]}}catch{}
+ else $('store').textContent='This browser won’t let the page keep recordings, so they disappear when you close it.';
+ /* Recordings from the earlier year dial move to "A story", with the year kept in the title. */
+ for(const s of [...stories])if(!s.moment){if(s.sample){stories=stories.filter(q=>q!==s);await tx('stories',o=>o.delete(s.id)).catch(()=>{});continue}s.moment='story';s.title=(s.year+': '+s.title).slice(0,60);await put(s)}
+ if(!(S.at>=0&&S.at<M.length))S.at=6;
+ if(!old||!old.moments){for(const[y,t,n]of[['story','Slow evening tune',[3,7,10,15,14,10,7,10,8,5,3]],['morning','Bright morning tune',[12,12,16,19,16,12,14,17,14,11,12]]]){const s={id:uid(),person:S.people[0].id,moment:y,title:t,data:tune8(n),added:Date.now(),sample:true};stories.push(s);await put(s)}S.moments=1;save()}
+ $('vol').value=S.vol;panels();
+ canSave={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};$('wavnote').hidden=false;list()})();
+}</script></body></html>

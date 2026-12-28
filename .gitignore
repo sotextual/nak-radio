@@ -1,0 +1,10 @@
+# Voice recordings stay off GitHub.
+*.wav
+*.m4a
+*.mp3
+*.opus
+*.ogg
+recordings/
+test_radio
+__pycache__/
+.DS_Store
