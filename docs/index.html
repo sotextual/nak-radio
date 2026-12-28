@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nak, a story radio</title>
+<meta name="description" content="A radio that holds the stories a parent working abroad records for their child.">
+<link rel="stylesheet" href="family/family.css">
+<link rel="stylesheet" href="family/page.css">
+</head><body>
+<header class="head"><a class="me" href="./"><svg class="m " viewBox="0 0 48 48" aria-hidden="true"><path d="M0 24H48"/><circle class="g" cx="13.5" cy="24" r="9"/><circle class="g" cx="34.5" cy="24" r="9"/></svg>Nak</a><nav aria-label="Main"><a href="../prototype/index.html">Try it</a><a class="x" href="#inside">What is inside</a></nav></header>
+<main><section class="set dial d"><img src="family/nakd.webp" alt="A white ridged dial on a cord, with eight chrome marks around it">
+<h1><span class="a">Turn the dial.</span> <span class="b">Hear a story from far away.</span></h1>
+<span class="hand2" aria-hidden="true"></span><fieldset class="moments" aria-label="Moments on the dial"><label class="end" style="--x:-0.2630;--y:0.2630"><input type="radio" name="moment" value="0"><span>morning</span></label><label class="end" style="--x:-0.3697;--y:0.0417"><input type="radio" name="moment" value="1"><span>homework</span></label><label class="end" style="--x:-0.3150;--y:-0.1979"><input type="radio" name="moment" value="2"><span>miss you</span></label><label class="end" style="--x:-0.1229;--y:-0.3511"><input type="radio" name="moment" value="3"><span>proud</span></label><label class="start" style="--x:0.1229;--y:-0.3511"><input type="radio" name="moment" value="4"><span>story</span></label><label class="start" style="--x:0.3150;--y:-0.1979"><input type="radio" name="moment" value="5"><span>song</span></label><label class="start" style="--x:0.3697;--y:0.0417"><input type="radio" name="moment" value="6" checked><span>bedtime</span></label><label class="start" style="--x:0.2630;--y:0.2630"><input type="radio" name="moment" value="7"><span>surprise</span></label></fieldset>
+<p class="say2">A parent working abroad records a story when they have the energy. Their child hears it whenever they want.</p><a class="btn go" href="../prototype/index.html">Try the on-screen radio</a></section>
+<section class="path" id="inside"><h2>From the dial to the voice</h2><ol>
+<li><i>knob</i><b>The dial</b><span class="small soft">Picks one of 8 moments</span></li><li><i>microSD</i><b>The card</b><span class="small soft">Holds the recordings and remembers which were heard</span></li><li><i>ESP32-S3</i><b>The chip</b><span class="small soft">Reads the dial, finds the message, plays it</span></li><li><i>amp</i><b>The speaker</b><span class="small soft">The voice</span></li><li><i>heart</i><b>The button</b><span class="small soft">Says “I heard this one”, and the light blinks back</span></li></ol></section>
+<section class="sec pad"><div class="ans"><h2>Amber means a message is waiting</h2><p>The light stays on until the child has heard it.</p></div><p class="small soft">Being built now. The code passes 52 simulated checks and compiles for the ESP32-S3, but it has not run on real parts yet. The picture is a 3D render, not the finished radio.</p></section></main>
+<script>document.querySelector(".moments").addEventListener("change",e=>document.querySelector(".hand2").style.setProperty("--a",(-135+270*e.target.value/7)+"deg"))</script>
+<footer><ul class="strip" aria-label="All projects">
+<li><a href="https://shelomi.framer.media/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><path class="g" d="M24.0 2.5L28.3 12.3L36.2 9.4L34.8 17.8L45.2 20.3L36.3 26.2L40.5 33.5L32.0 33.6L31.4 44.2L24.0 36.5L17.5 41.9L16.0 33.6L5.4 34.8L11.7 26.2L5.3 20.7L13.2 17.8L10.2 7.5L19.7 12.3Z"/><circle class="f" cx="24" cy="24" r="5"/></svg>Shelomi</a></li>
+<li><a href="https://sotextual.github.io/shipgate/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H24"/><circle class="g" cx="24" cy="24" r="17"/><path d="M7 24H24"/><path d="M24 7V41"/><path d="M41 24H448"/></svg>Shipgate</a></li>
+<li><a href="https://github.com/sotextual/probe"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M41 24H448"/><path d="M-400 24H7"/><circle class="g" cx="24" cy="24" r="17"/><path d="M-400 24H24"/><circle class="f" cx="26" cy="24" r="5"/></svg>Probe</a></li>
+<li><a href="https://laro-fc.jnd11.workers.dev/"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><circle class="g" cx="24" cy="24" r="17"/><path class="f" d="M24 15.5l8.1 5.9-3.1 9.5h-10l-3.1-9.5z"/></svg>Laro</a></li>
+<li><a href="https://github.com/sotextual/dogear"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><path class="g" d="M10 7h18l10 10v24h-28z"/><path d="M28 7v10h10"/><path d="M-400 24H448"/></svg>Dogear</a></li>
+<li><a href="./" aria-current="page"><svg class="m " viewBox="0 0 48 48" aria-hidden="true" style=overflow:hidden><path d="M-400 24H448"/><circle class="g on" cx="13.5" cy="24" r="9"/><circle class="g on" cx="34.5" cy="24" r="9"/></svg>Nak</a></li>
+</ul></footer>
+</body></html>

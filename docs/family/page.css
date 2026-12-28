@@ -1,0 +1,18 @@
+/* The layout only this page has. The shared look is in family.css. */
+:root{--s:max(760px,62.5vw)}
+.dial{height:max(760px,min(62.5vw,900px));--mid:50%}.dial>img{object-position:50% 50%}
+.dial h1{max-width:none;font-size:clamp(48px,5vw,80px);line-height:.98}.dial h1 span{position:absolute;top:44px}.dial .a{left:56px;width:4.2ch}.dial .b{right:56px;width:min(24vw,6.4ch);text-align:right}
+.moments{border:0;margin:0;padding:0;position:absolute;left:50%;top:50%}
+.moments label{position:absolute;left:calc(var(--x)*var(--s));top:calc(var(--y)*var(--s));transform:translate(0,-50%);white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:35px;cursor:pointer;color:#14264a}
+.moments .end{transform:translate(-100%,-50%)}.moments .mid{transform:translate(-50%,-50%)}.moments input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.moments label:has(:checked){background:#14264a;color:#fbfcfd;font-weight:600}.moments label:has(:focus-visible){outline:3px solid #14264a;outline-offset:3px}
+.hand2{position:absolute;left:50%;top:50%;width:calc(.018*var(--s));height:calc(.085*var(--s));margin-left:calc(-.009*var(--s));margin-top:calc(-.175*var(--s));background:linear-gradient(90deg,#2458b8,#123a86);border-radius:9px;box-shadow:3px 5px 6px -2px #14264a66;transform-origin:50% calc(.175*var(--s));transform:rotate(var(--a,96.4deg));transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.dial .say2{position:absolute;left:56px;bottom:44px;width:min(320px,26vw)}.dial .go{position:absolute;right:56px;bottom:44px}
+.path{padding:64px 0 72px;overflow:hidden}.path h2{padding:0 56px 40px}.path ol{display:grid;grid-template-columns:repeat(5,1fr);position:relative;padding:0 28px}.path ol::before{content:"";position:absolute;left:0;right:0;top:58px;height:4px;background:var(--ink)}
+.path li{text-align:center;padding:0 12px;display:grid;justify-items:center;gap:4px;align-content:start}.path i{position:relative;width:120px;height:120px;border-radius:50%;background:var(--ground);border:4px solid var(--ink);margin-bottom:12px;display:grid;place-content:center;font:400 14px/1.2 "DM Mono",monospace}.path li:nth-child(3) i{background:var(--here)}
+.path b{font-weight:600}
+@media(max-width:1040px) and (min-width:761px){.dial .say2{width:220px}}
+@media(max-width:760px){:root{--s:700px}.dial{height:auto;padding:724px 24px 0;color:var(--ink)}.dial>img{height:700px}.dial h1{font-size:46px;position:absolute;left:24px;right:24px;top:20px;color:#14264a}.dial h1 span{position:static;width:auto}.hand2{top:350px}
+.moments{position:static;display:flex;flex-wrap:wrap;gap:8px}.moments label,.moments .mid,.moments .end{position:relative;left:auto;top:auto;transform:none;color:var(--ink);border:2px solid var(--line)}.moments label:has(:checked){border-color:#14264a}
+.dial .say2,.dial .go{position:static;width:auto;margin-top:20px}.dial .go{background:var(--go);color:var(--goink);border-color:var(--go)}
+.path h2{padding:0 24px 28px}.path ol{grid-template-columns:1fr;gap:20px;padding:0 24px}.path ol::before{left:62px;right:auto;top:0;bottom:0;width:4px;height:auto}.path li{grid-template-columns:80px 1fr;text-align:left;justify-items:start;gap:0 16px;padding:0}.path i{width:80px;height:80px;margin:0;grid-row:1/3}.path b{align-self:end}}
