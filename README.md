@@ -94,6 +94,10 @@ If the amplifier is silent, check that the ESP32-S3's 5V pin really carries 5V, 
 
 The [on-screen version](prototype/index.html) opens in a browser. It tests four ideas that the radio's code does not have: a 3 second pause after each message, a heart that rests when the dial has moved on, a slow pulse when the new message is on another word, and a way to play a message again.
 
+## The sound circuit in Verilog
+
+[fpga-audio](fpga-audio/README.md) is a separate learning project: a circuit that does the ESP32's job of sending sound to the amplifier. It is tested in simulation only, and the radio does not use it.
+
 ## Earlier versions
 
 In the first idea, the dial picked a year and played recordings from it. The first case was red, with the heart on the front. A press could slide it, so the heart moved to the top.
@@ -104,4 +108,4 @@ This runs the real sketch with a pretend knob, card and amplifier (Mac or Linux)
 
     g++ -std=c++17 -x c++ -Itests/fakes tests/test_radio.cpp -o test_radio && ./test_radio
 
-`.github/workflows/check.yml` runs these tests and compiles for the ESP32-S3 on each push.
+`.github/workflows/check.yml` runs these tests, compiles for the ESP32-S3 and simulates the Verilog circuit on each push.

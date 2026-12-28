@@ -20,3 +20,16 @@ jobs:
             - name: esp32:esp32
               source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
               version: 3.3.4
+  verilog:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fpga-audio
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: make test
+      - run: make volume
+      - run: make mute
+      - run: make wav
+      - run: make wav MUTE=1
