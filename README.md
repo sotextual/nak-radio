@@ -1,3 +1,5 @@
+<img src=".github/banner.svg" width="100%" alt="Nak. A radio that plays a parent’s recorded messages to their child. Still being built.">
+
 # Nak, a story radio
 
 *Nak* is short for *anak*, what a Filipino parent calls their child. It is a working name.
