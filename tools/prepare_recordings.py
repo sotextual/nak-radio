@@ -8,6 +8,7 @@ Needs ffmpeg installed.
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 AUDIO = {".m4a", ".mp3", ".opus", ".ogg", ".aac", ".wav", ".amr", ".mp4", ".flac"}
@@ -38,17 +39,21 @@ def main():
         if out in written:
             print(f"Skipped {path.name}: another recording has the same name")
             continue
-        # loudnorm evens out quiet and loud recordings; -ac 1 makes them mono.
-        result = subprocess.run(
-            ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(path), "-vn",
-             "-af", "loudnorm=I=-16:TP=-1.5", "-ac", "1", "-ar", "44100",
-             "-c:a", "pcm_s16le", str(out)])
-        if result.returncode:
-            failed = True
-            print(f"Failed: {path.name}")
-        else:
-            written.add(out)
-            print(f"Ready: {out.name}")
+        # Stage on the destination filesystem so a failed encode leaves no partial WAV.
+        with tempfile.TemporaryDirectory(dir=target) as staging:
+            encoded = Path(staging) / "recording.wav"
+            # loudnorm evens out quiet and loud recordings; -ac 1 makes them mono.
+            result = subprocess.run(
+                ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-vn",
+                 "-af", "loudnorm=I=-16:TP=-1.5", "-ac", "1", "-ar", "44100",
+                 "-c:a", "pcm_s16le", str(encoded)])
+            if result.returncode:
+                failed = True
+                print(f"Failed: {path.name}")
+                continue
+            encoded.replace(out)
+        written.add(out)
+        print(f"Ready: {out.name}")
     print(f"{len(written)} recording(s) ready in {target}")
     sys.exit(1 if failed else 0)
 
